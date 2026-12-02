@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/rs/zerolog"
 	"go.mau.fi/util/ptr"
@@ -54,6 +55,7 @@ func (l *LinkedInClient) getMessagingParticipantUserInfo(participant linkedingo.
 		}))
 		ui.Avatar = l.getAvatar(participant.ParticipantType.Member.ProfilePicture)
 		ui.Identifiers = []string{fmt.Sprintf("linkedin:%s", participant.EntityURN.ID())}
+		ui.ExtraProfile = memberExtraProfile(participant.ParticipantType.Member)
 		if networkid.UserID(participant.EntityURN.ID()) == l.userID {
 			ui.ExtraUpdates = l.makeRemoteProfileUpdater(participant.ParticipantType.Member)
 		}
@@ -167,4 +169,43 @@ func (l *LinkedInClient) conversationToChatInfo(conv linkedingo.Conversation) (c
 
 func (l *LinkedInClient) isOwnMessage(msg linkedingo.Message) bool {
 	return networkid.UserID(msg.Sender.EntityURN.ID()) == l.userID
+}
+
+// memberExtraProfile carries a member's headline and pronouns, which the participant info already
+// holds, under the io.most.profile extra profile key.
+func memberExtraProfile(member *linkedingo.MemberParticipantInfo) database.ExtraProfile {
+	fields := map[string]string{}
+	if v := strings.TrimSpace(member.Headline.Text); v != "" {
+		fields["headline"] = v
+	}
+	if v := memberPronouns(member.Pronoun); v != "" {
+		fields["pronouns"] = v
+	}
+	if len(fields) == 0 {
+		return nil
+	}
+	var ep database.ExtraProfile
+	ep.With("io.most.profile", fields)
+	return ep
+}
+
+var standardPronouns = map[string]string{"HE_HIM": "he/him", "SHE_HER": "she/her", "THEY_THEM": "they/them"}
+
+// memberPronouns reads LinkedIn's pronoun value: a standard enum name, or an object with a custom
+// pronoun or a standard one. Any other shape is ignored.
+func memberPronouns(raw any) string {
+	switch v := raw.(type) {
+	case string:
+		if p, ok := standardPronouns[strings.ToUpper(v)]; ok {
+			return p
+		}
+	case map[string]any:
+		if custom, ok := v["customPronoun"].(string); ok && strings.TrimSpace(custom) != "" {
+			return strings.TrimSpace(custom)
+		}
+		if std, ok := v["standardizedPronoun"].(string); ok {
+			return standardPronouns[strings.ToUpper(std)]
+		}
+	}
+	return ""
 }
