@@ -56,6 +56,9 @@ func (l *LinkedInClient) getMessagingParticipantUserInfo(participant linkedingo.
 		ui.Avatar = l.getAvatar(participant.ParticipantType.Member.ProfilePicture)
 		ui.Identifiers = withPublicIdentifier([]string{fmt.Sprintf("linkedin:%s", participant.EntityURN.ID())},
 			profileURLSlug(participant.ParticipantType.Member.ProfileURL), participant.EntityURN.ID())
+		if participant.ParticipantType.Member.Distance == linkedingo.MemberDistanceFirst {
+			ui.Identifiers = append(ui.Identifiers, firstDegreeIdentifier)
+		}
 		ui.ExtraProfile = memberExtraProfile(participant.ParticipantType.Member)
 		if networkid.UserID(participant.EntityURN.ID()) == l.userID {
 			ui.ExtraUpdates = l.makeRemoteProfileUpdater(participant.ParticipantType.Member)

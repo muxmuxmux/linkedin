@@ -11,6 +11,10 @@ import (
 // response already holds it; the connector makes no extra request for it.
 const publicIdentifierPrefix = "linkedin-public:"
 
+// firstDegreeIdentifier marks a messaging participant LinkedIn reports as a first-degree
+// connection of the logged-in user.
+const firstDegreeIdentifier = "linkedin-degree:1"
+
 // withPublicIdentifier appends the member's public profile slug to its identifiers. A slug that
 // is only the member ID, as in the linkedin.com/in/<member ID> links of messaging participants,
 // is not a public identifier and is left out.

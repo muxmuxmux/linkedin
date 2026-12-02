@@ -179,7 +179,14 @@ type MemberParticipantInfo struct {
 	ProfilePicture *VectorImage   `json:"profilePicture,omitempty"`
 	Pronoun        any            `json:"pronoun,omitempty"`
 	Headline       AttributedText `json:"headline,omitempty"`
+	Distance       MemberDistance `json:"distance,omitempty"`
 }
+
+// MemberDistance is the member's network distance from the logged-in user.
+type MemberDistance string
+
+// MemberDistanceFirst is a first-degree connection.
+const MemberDistanceFirst MemberDistance = "DISTANCE_1"
 
 // OrganizationParticipantInfo represents a
 // com.linkedin.messenger.OrganizationParticipantInfo object.

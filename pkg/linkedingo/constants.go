@@ -17,6 +17,7 @@
 package linkedingo
 
 const (
+	linkedInVoyagerIdentityDashProfilesURL           = "https://www.linkedin.com/voyager/api/identity/dash/profiles"
 	linkedInVoyagerGraphQLURL                        = "https://www.linkedin.com/voyager/api/graphql"
 	linkedInVoyagerMessagingGraphQLURL               = "https://www.linkedin.com/voyager/api/voyagerMessagingGraphQL/graphql"
 	linkedInLogoutURL                                = "https://www.linkedin.com/uas/logout"
