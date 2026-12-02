@@ -153,7 +153,7 @@ func (l *LinkedInClient) SearchUsers(ctx context.Context, query string) (resp []
 				LastName:  result.LastName,
 			})),
 			Avatar:      l.getAvatar(result.ProfilePicture),
-			Identifiers: []string{fmt.Sprintf("linkedin:%s", result.ProfileURN.ID())},
+			Identifiers: withPublicIdentifier([]string{fmt.Sprintf("linkedin:%s", result.ProfileURN.ID())}, result.PublicIdentifier, result.ProfileURN.ID()),
 		}
 		resp = append(resp, res)
 	}
